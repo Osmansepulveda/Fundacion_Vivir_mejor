@@ -1,19 +1,29 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Phone, Banknote, CreditCard, ArrowLeft, Twitter, Facebook, Linkedin, ShieldCheck, Heart } from "lucide-react"
 import Image from "next/image"
 import { useTheme } from "next-themes"
-import { Sun, Moon } from "lucide-react"
+import { Sun, Moon, CheckCircle2 } from "lucide-react"
 import Checkout from "@/components/checkout"
 import { PRODUCTS } from "@/lib/products"
 
 export default function DonatePage() {
   const { theme, setTheme } = useTheme()
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null)
+  const [donationCompleted, setDonationCompleted] = useState(false)
+  const selectedProduct = PRODUCTS.find((p) => p.id === selectedProductId)
+
+  // Debe ser estable: Stripe no permite cambiar onComplete despues de crear el checkout
+  const handleDonationComplete = useCallback(() => setDonationCompleted(true), [])
+
+  const handleNewDonation = () => {
+    setDonationCompleted(false)
+    setSelectedProductId(null)
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -76,7 +86,31 @@ export default function DonatePage() {
               y nunca son almacenados en nuestros servidores.
             </p>
 
-            {!selectedProductId ? (
+            {donationCompleted && selectedProduct ? (
+              <Card className="bg-card border-primary/50">
+                <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+                  <CheckCircle2 className="h-12 w-12 text-primary" />
+                  <h3 className="text-2xl font-bold">¡Gracias por tu donación!</h3>
+                  <p className="text-muted-foreground max-w-md">
+                    Tu pago se realizó correctamente. Tu aporte nos ayuda a seguir transformando vidas en nuestra
+                    comunidad.
+                  </p>
+                  <div className="w-full max-w-sm rounded-lg border border-border p-4 space-y-2 text-sm">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted-foreground">Monto donado</span>
+                      <span className="font-bold text-primary">{selectedProduct.displayPrice} COP</span>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted-foreground">Destino</span>
+                      <span className="text-right">{selectedProduct.description}</span>
+                    </div>
+                  </div>
+                  <Button variant="outline" onClick={handleNewDonation}>
+                    Hacer otra donación
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : !selectedProductId ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {PRODUCTS.map((product) => (
                   <Card
@@ -115,7 +149,7 @@ export default function DonatePage() {
                   </Button>
                 </div>
                 <div className="bg-card border border-border rounded-lg p-6 min-h-[400px]">
-                  <Checkout productId={selectedProductId} />
+                  <Checkout productId={selectedProductId} onComplete={handleDonationComplete} />
                 </div>
               </div>
             )}

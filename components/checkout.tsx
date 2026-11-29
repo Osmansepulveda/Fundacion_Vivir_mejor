@@ -11,7 +11,7 @@ import { startCheckoutSession } from "@/app/actions/stripe"
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null
 
-export default function Checkout({ productId }: { productId: string }) {
+export default function Checkout({ productId, onComplete }: { productId: string; onComplete?: () => void }) {
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -75,7 +75,7 @@ export default function Checkout({ productId }: { productId: string }) {
 
   return (
     <div id="checkout">
-      <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
+      <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret, onComplete }}>
         <EmbeddedCheckout />
       </EmbeddedCheckoutProvider>
     </div>
