@@ -4,10 +4,10 @@ import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastVi
 import { useToast } from "@/components/ui/use-toast"
 
 export function Toaster() {
-  const { toasts } = useToast()
+  const { toasts, remove } = useToast()
 
   return (
-    <ToastProvider>
+    <ToastProvider duration={4000}>
       {toasts.map(({ id, title, description, action, ...props }) => (
         <Toast key={id} {...props}>
           <div className="grid gap-1">
@@ -15,7 +15,7 @@ export function Toaster() {
             {description && <ToastDescription>{description}</ToastDescription>}
           </div>
           {action}
-          <ToastClose />
+          <ToastClose onClick={() => remove(id)} />
         </Toast>
       ))}
       <ToastViewport />
